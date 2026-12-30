@@ -1,0 +1,12 @@
+# Synthetic pairs: image B is a warped, brightened view beside image A.
+# Shift is in pixels, rotation in degrees. "scale" is how many source pixels
+# one pixel of B covers. brightness_offset is a fraction of the scene mean.
+# overlap is the starting value before the warp; the warp changes it, and the
+# real overlap is saved in pair.json.
+seed: 42
+size: 1024
+b_georeference: nominal   # nominal = CRS kept but wrong by the known warp; none = no CRS
+pairs:
+  easy:   {overlap: 0.50, shift_x: 12.4, shift_y: -7.3, rotation: 1.0, scale: 1.00, brightness_gain: 1.05, brightness_offset: 0.02, noise_std: 0.0}
+  medium: {overlap: 0.35, shift_x: 25.6, shift_y: 18.2, rotation: 5.0, scale: 1.05, brightness_gain: 1.15, brightness_offset: 0.05, noise_std: 0.01}
+  hard:   {overlap: 0.25, shift_x: -40.7, shift_y: 33.1, rotation: 15.0, scale: 1.15, brightness_gain: 0.80, brightness_offset: 0.10, noise_std: 0.02}

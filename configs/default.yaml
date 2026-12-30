@@ -1,0 +1,18 @@
+# Default settings. Every threshold lives here, never in the code.
+# Sections for later stages are added in the phase that needs them.
+seed: 42
+
+ingest:
+  bands: [1, 2, 3]        # which bands are red, green, blue (1-based)
+  min_images: 2
+  max_images: 20
+  assumed_nodata: null    # e.g. 0 for JPG/PNG files with black borders
+
+stretch:
+  low_percentile: 2.0
+  high_percentile: 98.0
+
+export:
+  block_size: 512         # GeoTIFF tile size in pixels (multiple of 16)
+  compression: deflate
+  preview_max_size: 1600  # longest side of the PNG preview

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "satstitch"
+version = "0.1.0"
+description = "Automatic image stitching for seamless satellite panoramas"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy", "scipy", "opencv-python-headless", "rasterio", "pyproj",
+    "shapely", "scikit-image", "pyyaml",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+satstitch = "satstitch.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+filterwarnings = [
+    # Some tests use images without a CRS on purpose.
+    "ignore::rasterio.errors.NotGeoreferencedWarning",
+]

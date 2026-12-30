@@ -1,0 +1,19 @@
+# Real data: Sentinel-2 L2A, 10 m, tile 43RGM (Delhi, India), EPSG:32643.
+# Public archive on AWS, no login. Windows are [column, row, width, height]
+# in pixels of the 10980 x 10980 tile.
+base_url: https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM
+bands: [B04, B03, B02]    # red, green, blue
+
+# Six images on six dates, 3 across x 2 down, 25% overlap between neighbours.
+mosaic:
+  delhi_r0c0: {scene: S2B_43RGM_20260217_1_L2A, window: [400, 1800, 2048, 2048]}
+  delhi_r0c1: {scene: S2C_43RGM_20260222_0_L2A, window: [1936, 1800, 2048, 2048]}
+  delhi_r0c2: {scene: S2B_43RGM_20260227_0_L2A, window: [3472, 1800, 2048, 2048]}
+  delhi_r1c0: {scene: S2C_43RGM_20260304_0_L2A, window: [400, 3336, 2048, 2048]}
+  delhi_r1c1: {scene: S2A_43RGM_20260306_1_L2A, window: [1936, 3336, 2048, 2048]}
+  delhi_r1c2: {scene: S2B_43RGM_20260418_0_L2A, window: [3472, 3336, 2048, 2048]}
+
+# The same ground on two dates, used as sources for synthetic pairs.
+pair_sources:
+  delhi_february: {scene: S2B_43RGM_20260227_0_L2A, window: [1000, 2200, 3072, 3072]}
+  delhi_april:    {scene: S2B_43RGM_20260418_0_L2A, window: [1000, 2200, 3072, 3072]}
