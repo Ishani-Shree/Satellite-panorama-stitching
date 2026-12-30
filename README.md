@@ -3,8 +3,9 @@
 Takes 2 to 20 overlapping optical RGB satellite images and will produce one
 seamless, georeferenced mosaic.
 
-**Status: Phase 1 of 6.** Images can be read, checked, previewed and exported,
-and test pairs with a known answer can be generated. Stitching starts in Phase 2.
+**Status: Phase 2 of 6.** Two images can be aligned with SIFT and joined into one
+georeferenced mosaic. Colour balance, seams, blending and more than two images
+come in Phase 4, so a colour step at the join is expected for now.
 
 ## Setup (Windows PowerShell)
 
@@ -29,12 +30,43 @@ project needs.
 # Check the six real images and save previews and a report
 .\.conda-env\python.exe -m satstitch inspect (Get-ChildItem data\sentinel2\mosaic\*.tif)
 
+# Stitch two real images
+.\.conda-env\python.exe -m satstitch stitch data\sentinel2\mosaic\delhi_r0c0.tif data\sentinel2\mosaic\delhi_r0c1.tif
+
 # Make pairs with a known transform from one real scene
 .\.conda-env\python.exe -m evaluation.synthetic --source data\sentinel2\pair_sources\delhi_february.tif
 
 # The same, but image B comes from another date
 .\.conda-env\python.exe -m evaluation.synthetic --source data\sentinel2\pair_sources\delhi_february.tif --source-b data\sentinel2\pair_sources\delhi_april.tif --output data\synthetic_two_dates
+
+# The same, from a generated scene
+.\.conda-env\python.exe -m evaluation.synthetic --output data\synthetic_generated
+
+# Measure the true alignment error on all of these pairs
+.\.conda-env\python.exe -m evaluation.evaluate_pairs data\synthetic data\synthetic_two_dates data\synthetic_generated
 ```
+
+## Alignment results (SIFT, affine)
+
+Made by `evaluation.evaluate_pairs`; the full table is `outputs/evaluation/pairs.csv`.
+
+| Dataset | Pair | Inliers | Inlier residual RMSE (px) | Ground-truth RMSE, overlap (px) | Ground-truth RMSE, all of B (px) |
+|---|---|---|---|---|---|
+| synthetic | easy | 3280 | 0.125 | 0.005 | 0.010 |
+| synthetic | hard | 2841 | 0.257 | 0.006 | 0.018 |
+| synthetic | medium | 2804 | 0.181 | 0.009 | 0.011 |
+| synthetic_two_dates | easy | 1067 | 0.472 | 0.310 | 0.294 |
+| synthetic_two_dates | hard | 820 | 0.583 | 0.326 | 0.284 |
+| synthetic_two_dates | medium | 906 | 0.488 | 0.307 | 0.345 |
+| synthetic_generated | easy | 3895 | 0.238 | 0.005 | 0.007 |
+| synthetic_generated | hard | 2016 | 0.502 | 0.028 | 0.050 |
+| synthetic_generated | medium | 3109 | 0.282 | 0.008 | 0.013 |
+
+- **Inlier residual RMSE** says how well the matches agree with each other.
+  **Ground-truth RMSE** is the real error against the known transform.
+- Pairs from one date are easy: both images come from the same pixels. In
+  `synthetic_two_dates` the images are seven weeks apart, which is more realistic.
+  Its "truth" also contains the provider's own small misalignment between dates.
 
 ## Data
 
@@ -62,9 +94,17 @@ in OpenCV. A GeoTIFF geotransform uses pixel corners, which is half a pixel away
 | `src/satstitch/config.py` | typed settings from YAML |
 | `src/satstitch/errors.py` | clear errors for expected problems |
 | `src/satstitch/ingest.py` | reads images, CRS, geotransform, nodata mask |
-| `src/satstitch/preprocess.py` | contrast stretch (more in Phase 2) |
+| `src/satstitch/stretch.py` | percentile contrast stretch |
+| `src/satstitch/preprocess.py` | common grid, gray matching copy (cloud mask in Phase 4) |
+| `src/satstitch/pairs.py` | footprint overlap and search windows |
+| `src/satstitch/matching/` | shared matcher interface and SIFT |
+| `src/satstitch/fitting.py` | robust transform fit and pair rejection |
+| `src/satstitch/compose.py` | two-image mosaic, tile by tile |
+| `src/satstitch/quality.py` | SSIM in the overlap |
 | `src/satstitch/export.py` | GeoTIFF, PNG preview, JSON report |
 | `src/satstitch/pipeline.py` | runs the stages and saves each result |
 | `src/satstitch/cli.py` | command line |
 | `evaluation/download_data.py` | downloads the real images |
 | `evaluation/synthetic.py` | makes pairs with a known transform |
+| `evaluation/metrics.py` | ground-truth RMSE |
+| `evaluation/evaluate_pairs.py` | alignment error of every synthetic pair, as CSV |

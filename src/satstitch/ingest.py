@@ -20,6 +20,7 @@ from rasterio.enums import ColorInterp
 from rasterio.errors import NotGeoreferencedWarning, RasterioError
 from rasterio.transform import Affine
 from rasterio.windows import Window
+from shapely.geometry import Polygon
 
 from .errors import BandMismatchError, ImageCountError, UnreadableImageError
 
@@ -134,6 +135,12 @@ def read_preview(image, max_size):
     shrink = min(1.0, max_size / max(image.width, image.height))
     size = (max(1, round(image.height * shrink)), max(1, round(image.width * shrink)))
     return read_window(image, out_size=size)
+
+
+def footprint(image):
+    """Outline of the image on the map, in the image's own CRS."""
+    corners = [(0, 0), (image.width, 0), (image.width, image.height), (0, image.height)]
+    return Polygon([image.transform @ corner for corner in corners])
 
 
 def iter_windows(width, height, size):

@@ -23,3 +23,11 @@ class BandMismatchError(StitchError):
 
 class ImageCountError(StitchError):
     """Too few or too many images were given."""
+
+
+class NoOverlapError(StitchError):
+    """The images do not share enough ground."""
+
+
+class TooFewMatchesError(StitchError):
+    """The images could not be aligned reliably."""

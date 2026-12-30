@@ -17,7 +17,7 @@ import rasterio
 from rasterio.enums import ColorInterp
 
 from .ingest import open_image, read_preview
-from .preprocess import percentile_stretch
+from .stretch import percentile_stretch
 
 
 def write_geotiff(path, width, height, dtype, crs, transform, blocks, settings):
@@ -53,13 +53,36 @@ def write_preview(image_path, png_path, config):
     red, green, blue = percentile_stretch(rgb, valid, config.stretch)
     alpha = valid.astype(np.uint8) * 255
     # OpenCV stores colours in blue, green, red order.
-    ok, encoded = cv2.imencode(".png", np.dstack([blue, green, red, alpha]))
+    return write_png(png_path, np.dstack([blue, green, red, alpha]))
+
+
+def write_png(path, pixels):
+    """Save an 8-bit image. Encoding first allows any letters in the path."""
+    ok, encoded = cv2.imencode(".png", pixels)
     if not ok:
-        raise RuntimeError(f"OpenCV could not encode {png_path}")
-    png_path = Path(png_path)
-    png_path.parent.mkdir(parents=True, exist_ok=True)
-    png_path.write_bytes(encoded.tobytes())
-    return png_path
+        raise RuntimeError(f"OpenCV could not encode {path}")
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(encoded.tobytes())
+    return path
+
+
+def draw_matches(grey_a, grey_b, points_a, points_b, inliers, max_lines):
+    """Draw A and B side by side: green lines are inliers, red are rejected."""
+    height = max(grey_a.shape[0], grey_b.shape[0])
+    width_a = grey_a.shape[1]
+    canvas = np.zeros((height, width_a + grey_b.shape[1]), np.uint8)
+    canvas[: grey_a.shape[0], :width_a] = grey_a
+    canvas[: grey_b.shape[0], width_a:] = grey_b
+    canvas = cv2.cvtColor(canvas, cv2.COLOR_GRAY2BGR)
+    # Take evenly spaced matches so that the picture stays readable.
+    count = min(max_lines, len(points_a))
+    for index in np.linspace(0, len(points_a) - 1, count).astype(int):
+        colour = (0, 220, 0) if inliers[index] else (0, 0, 255)
+        start = tuple(int(v) for v in np.round(points_a[index]))
+        end = tuple(int(v) for v in np.round(points_b[index] + [width_a, 0]))
+        cv2.line(canvas, start, end, colour, 1, cv2.LINE_AA)
+    return canvas
 
 
 def to_json_value(value):

@@ -16,3 +16,34 @@ export:
   block_size: 512         # GeoTIFF tile size in pixels (multiple of 16)
   compression: deflate
   preview_max_size: 1600  # longest side of the PNG preview
+  match_view_lines: 150   # how many matches to draw in the match picture
+
+preprocess:
+  clahe_clip_limit: 2.0   # higher = stronger local contrast
+  clahe_tile_pixels: 64   # size of the squares CLAHE works on
+
+pairs:
+  min_overlap: 0.05       # shared area / smaller footprint
+  search_margin: 128      # extra pixels around the expected overlap, because
+                          # the map position of an image can be slightly wrong
+
+matching:
+  matcher: sift
+  border_pixels: 8        # ignore keypoints this close to empty pixels
+  sift:
+    max_features: 8000
+    contrast_threshold: 0.04
+    edge_threshold: 10.0
+    ratio: 0.75           # best match must be this much closer than the second
+
+fitting:
+  model: affine           # affine or homography
+  method: USAC_MAGSAC     # falls back to RANSAC if OpenCV does not support it
+  threshold: 3.0          # pixels
+  confidence: 0.999
+  max_iterations: 10000
+  min_inliers: 30
+  min_inlier_ratio: 0.25
+
+compose:
+  max_canvas_pixels: 2000000000  # stops a wrong transform making a huge file
